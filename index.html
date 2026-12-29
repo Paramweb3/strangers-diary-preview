@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Stranger’s Diary — read a page, leave a page</title>
+  <meta name="description" content="A 3D ring-bound diary passed between strangers. Read a page someone left. Leave one of your own.">
+  <meta name="theme-color" content="#120c09">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/CormorantGaramond-600i.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Caveat-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Kalam-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="binder.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="scene" role="img" aria-label="A ring-bound diary resting on a dark wooden desk under a warm lamp."></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="shelf-blur" id="shelfBlur" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="ghost-btn" id="backBtn" type="button" hidden aria-label="Close the book and go back to the cover">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H6m5-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Close</span>
+        </button>
+      </div>
+
+      <div class="wordmark">
+        <span class="wordmark-title">A Stranger’s Diary</span>
+        <span class="wordmark-dot" aria-hidden="true"></span>
+        <span class="wordmark-sub">no names. no faces. just pages.</span>
+      </div>
+
+      <button class="icon-btn" id="muteBtn" type="button" aria-pressed="true" aria-label="Sound on. Click to mute." title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path class="spk" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/>
+          <path class="wave w1" d="M15.3 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path class="wave w2" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path class="mute-x" d="M15.5 9.5l4.5 5m0-5l-4.5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="home-actions" id="homeActions" aria-label="Begin">
+      <p class="home-kicker"><span class="k-line" aria-hidden="true"></span>A diary passed between strangers<span class="k-line" aria-hidden="true"></span></p>
+      <div class="home-buttons">
+        <button class="cta cta-write" id="writeBtn" type="button">
+          <span class="cta-kicker">Leave a page</span>
+          <span class="cta-label">WRITE</span>
+        </button>
+        <button class="cta cta-read" id="readBtn" type="button">
+          <span class="cta-kicker">Find a page</span>
+          <span class="cta-label">READ</span>
+        </button>
+      </div>
+      <p class="home-hint">No names. No faces. Just pages.</p>
+    </section>
+
+    <nav class="control-bar" id="readBar" aria-label="Reading controls" hidden>
+      <button class="bar-btn" id="prevBtn" type="button" aria-label="Previous page">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Prev</span>
+      </button>
+      <span class="page-label" id="pageLabel" aria-live="polite">Page 1 of 1</span>
+      <button class="bar-btn" id="nextBtn" type="button" aria-label="Next page">
+        <span>Next</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="bar-rule" aria-hidden="true"></span>
+      <button class="bar-btn" id="flatBtn" type="button">Flat mode</button>
+      <button class="bar-btn" id="reportBtn" type="button">Report</button>
+    </nav>
+
+    <section class="write-bar" id="writeBar" aria-label="Write a page" hidden>
+      <div class="write-row write-row-top">
+        <label class="field field-title">
+          <span class="field-label">Title <em>(optional)</em></span>
+          <input id="titleInput" type="text" maxlength="60" autocomplete="off" spellcheck="true" placeholder="Untitled">
+        </label>
+        <label class="field field-pen">
+          <span class="field-label">Pen name</span>
+          <input id="penInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="A stranger">
+        </label>
+        <div class="field field-ink">
+          <span class="field-label">Ink</span>
+          <div class="ink-chips" id="inkChips" role="radiogroup" aria-label="Ink colour"></div>
+        </div>
+      </div>
+      <div class="write-row write-row-bottom">
+        <p class="write-warn">Please don’t include names, phone numbers or addresses.</p>
+        <div class="write-actions">
+          <span class="char-count" id="charCount">0 / 5000</span>
+          <span class="draft-note" id="draftNote" aria-live="polite"></span>
+          <button class="link-btn" id="clearDraftBtn" type="button">Start fresh</button>
+          <button class="primary-btn" id="submitBtn" type="button">Leave it for a stranger</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="crisis-panel" id="crisisPanel" role="region" aria-live="polite" hidden>
+      <div class="crisis-head"><span class="crisis-heart" aria-hidden="true">♥</span><strong>You don’t have to carry this alone.</strong></div>
+      <p class="crisis-lede">It sounds like things are really heavy right now. These lines are free, confidential and answered by people who want to listen.</p>
+      <ul class="crisis-list" id="crisisList"></ul>
+      <p class="crisis-foot">If you are in immediate danger, please call your local emergency number.</p>
+    </section>
+
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <section class="flat-reader" id="flatReader" aria-label="Flat large-text reading mode" hidden>
+      <div class="flat-sheet" role="document">
+        <div class="flat-head">
+          <button class="bar-btn" id="flatBackBtn" type="button">← Back to the book</button>
+          <div class="flat-tools">
+            <button class="bar-btn icon-text" id="flatSmaller" type="button" aria-label="Smaller text">A−</button>
+            <button class="bar-btn icon-text" id="flatLarger" type="button" aria-label="Larger text">A+</button>
+            <button class="bar-btn" id="flatReportBtn" type="button">Report</button>
+          </div>
+        </div>
+        <div class="flat-meta" id="flatMeta"></div>
+        <article class="flat-text" id="flatText"></article>
+        <div class="flat-foot">
+          <span class="flat-foot-note">No names. No faces. Just pages.</span>
+          <div class="flat-foot-actions">
+            <button class="bar-btn" id="flatNextBtn" type="button">Read another diary</button>
+            <button class="bar-btn primary-ghost" id="flatWriteBtn" type="button">Write yours</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <textarea id="storyInput" class="offscreen-input" aria-label="Your story" autocomplete="off" autocapitalize="sentences" spellcheck="true" maxlength="5000"></textarea>
+
+    <dialog class="dialog" id="dialog" aria-labelledby="dialogTitle"></dialog>
+
+    <div class="loader" id="loader" aria-live="polite">
+      <div class="loader-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p>opening the book</p>
+    </div>
+
+    <noscript>
+      <div class="noscript">This diary needs JavaScript to turn its pages. Please enable it and refresh.</div>
+    </noscript>
+  </main>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="preview-data.js"></script>
+  <script src="preview-api.js"></script>
+  <script src="binder.js" defer></script>
+</body>
+</html>
